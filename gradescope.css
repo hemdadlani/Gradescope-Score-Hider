@@ -1,0 +1,5 @@
+/* Cover known fields before JavaScript processes the page. */
+:is(.submissionStatus--score, .submissionStatus--graded, .submissionOutline--score, .submissionOutline--totalScore, .submissionOutlineHeader--totalPoints, .submissionOutlineQuestion--weightAndScore, .questionHeader--score, .score, .total-score, [data-score], [class$="--score"], [class$="--totalScore"]):not([data-gsh-ready], [data-gsh-ready] *) {
+  opacity: 0 !important;
+  pointer-events: none !important;
+}

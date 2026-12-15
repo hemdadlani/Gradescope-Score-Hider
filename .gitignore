@@ -1,0 +1,18 @@
+# Local screenshots may show student or course information
+/live-test.png
+/*-preview.png
+
+# Local dependencies and browser test output
+node_modules/
+playwright-report/
+test-results/
+*.log
+
+# Packaged extensions and signing keys
+*.zip
+*.crx
+*.pem
+
+# OS metadata
+.DS_Store
+Thumbs.db

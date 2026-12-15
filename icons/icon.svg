@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" fill="none">
+  <title>Gradescope Score Hider</title>
+  <defs>
+    <linearGradient id="tile" x1="16" y1="8" x2="112" y2="120" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#2d4d54"/>
+      <stop offset="1" stop-color="#16272d"/>
+    </linearGradient>
+  </defs>
+  <rect x="4" y="4" width="120" height="120" rx="30" fill="url(#tile)"/>
+  <rect x="5" y="5" width="118" height="118" rx="29" stroke="#9fddd1" stroke-opacity=".25" stroke-width="2"/>
+  <path d="M46 55V42a18 18 0 0 1 36 0v13" stroke="#e1f8f4" stroke-width="9" stroke-linecap="round"/>
+  <rect x="32" y="51" width="64" height="51" rx="13" fill="#9fddd1"/>
+  <circle cx="64" cy="73" r="6" fill="#20373e"/>
+  <path d="M64 77v9" stroke="#20373e" stroke-width="6" stroke-linecap="round"/>
+</svg>

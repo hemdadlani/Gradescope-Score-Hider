@@ -1,0 +1,18 @@
+/* Assignment links use a stretched overlay across the whole row. */
+.gsh-reveal, .gsh-hide {
+  position: relative !important;
+  z-index: 10 !important;
+  flex-shrink: 0 !important;
+  align-self: center !important;
+}
+
+/* The review sidebar uses fixed-height flex rows, including for long titles. */
+.h-8:has(> .gsh-reveal) {
+  height: auto !important;
+  min-height: 2rem !important;
+}
+
+/* Online question scores live inside a full-width expand button. */
+button[id^="problem-"][id$="-toggle"] ~ :is(.gsh-reveal, .gsh-hide) {
+  margin: 0 1rem .75rem !important;
+}

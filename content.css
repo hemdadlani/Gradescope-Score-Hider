@@ -1,0 +1,55 @@
+[data-gsh-hidden] { display: none !important; }
+.gsh-reveal, .gsh-hide {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 7px !important;
+  box-sizing: border-box !important;
+  min-height: 32px !important;
+  padding: 6px 12px !important;
+  border: 1px solid #365c64 !important;
+  border-radius: 999px !important;
+  background: linear-gradient(135deg, #223c43, #192c33) !important;
+  color: #e1f8f4 !important;
+  box-shadow: 0 1px 2px #00000018, inset 0 1px 0 #ffffff0a !important;
+  font: 600 12px/1.4 system-ui, sans-serif !important;
+  letter-spacing: .01em !important;
+  vertical-align: middle !important;
+  cursor: pointer !important;
+  white-space: nowrap !important;
+  transition: border-color 140ms ease, box-shadow 140ms ease !important;
+}
+.gsh-reveal::before {
+  content: "";
+  display: block;
+  flex: 0 0 13px;
+  width: 13px;
+  height: 13px;
+  background: #9fddd1;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='5' y='10' width='14' height='11' rx='3'/%3E%3Cpath d='M8 10V7a4 4 0 0 1 8 0v3M12 14v3'/%3E%3C/g%3E%3C/svg%3E") center / contain no-repeat;
+}
+.gsh-reveal:hover, .gsh-hide:hover {
+  border-color: #79bdaf !important;
+  background: linear-gradient(135deg, #2d4d54, #213b42) !important;
+  box-shadow: 0 0 0 3px #82cdb514 !important;
+}
+.gsh-reveal:active, .gsh-hide:active { background: #162c32 !important; }
+.gsh-reveal:focus-visible, .gsh-hide:focus-visible { outline: 3px solid #5bbda6 !important; outline-offset: 3px; }
+.gsh-reveal[hidden], .gsh-hide[hidden] { display: none !important; }
+.gsh-hide { margin-inline-start: 8px !important; min-height: 26px !important; padding: 3px 9px !important; font-size: 11px !important; font-weight: 500 !important; }
+/* Allow question rows to wrap without forcing their titles onto one line. */
+:has(> .gsh-hide:not([hidden])) { flex-wrap: wrap !important; }
+:is([data-gsh-ready], [data-gsh-content]):has(+ .gsh-hide:not([hidden])) {
+  display: inline-block !important;
+  width: auto !important;
+  margin-block: 0 !important;
+  vertical-align: middle !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .gsh-reveal, .gsh-hide { transition: none !important; }
+}
+@media (forced-colors: active) {
+  .gsh-reveal, .gsh-hide { border-color: ButtonText !important; color: ButtonText !important; background: ButtonFace !important; }
+  .gsh-reveal::before { background: ButtonText; }
+  .gsh-reveal:focus-visible, .gsh-hide:focus-visible { outline-color: Highlight !important; }
+}

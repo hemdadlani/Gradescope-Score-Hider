@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Gradescope Score Hider - Local Test</title>
+<link rel="stylesheet" href="gradescope.css">
+<link rel="stylesheet" href="content.css">
+<script src="content.js"></script>
+<style>
+body { font: 16px system-ui; max-width: 760px; margin: 64px auto; padding: 24px; color: #182239; background: #f8fafc; }
+table { width: 100%; border-collapse: collapse; background: white; }
+td, th { padding: 18px; text-align: left; border-bottom: 1px solid #e2e8f0; }
+h1 { letter-spacing: -.04em; } section { margin-top: 30px; }
+</style>
+</head>
+<body>
+<h1>Your scores. Your timing.</h1>
+<p>Local test: click a reveal button or focus it and press Enter/Space.</p>
+<table><thead><tr><th>Assignment</th><th>Score</th><th>Status</th></tr></thead>
+<tbody>
+<tr><td><a href="#assignment">Homework 1</a></td><td><div id="first" class="submissionStatus--score">87 / 100</div></td><td>Graded</td></tr>
+<tr><td>Quiz 2</td><td id="fallback">9 / 10</td><td>Graded</td></tr>
+<tr><td>Homework 3</td><td>Not graded</td><td>Submitted</td></tr>
+</tbody></table>
+<section><h2>Submission details</h2><span class="submissionOutline--totalScore"><span class="score">42 / 50</span></span></section>
+<section><button id="add">Add a new score</button> <button id="update">Update the first score</button><div id="dynamic"></div></section>
+<script>
+document.querySelector('#add').onclick = () => {
+  const score = document.createElement('p');
+  score.className = 'questionHeader--score';
+  score.textContent = '8 / 10';
+  document.querySelector('#dynamic').append(score);
+};
+document.querySelector('#update').onclick = () => { document.querySelector('#first').textContent = '91 / 100'; };
+</script>
+</body></html>
