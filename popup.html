@@ -2,22 +2,27 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <title>Gradescope &amp; Pensieve Score Hider</title>
+  <title>Gradescope, Pensieve &amp; CalCentral Score Hider</title>
   <link rel="stylesheet" href="popup.css">
   <script src="popup.js" defer></script>
 </head>
 <body>
-  <p class="eyebrow"><img src="icons/icon.svg" width="26" height="26" alt="">GRADESCOPE &amp; PENSIEVE SCORE HIDER</p>
-  <h1>Your scores. Your timing.</h1>
-  <label class="setting" for="enabled">
-    <span>Score hider<small>Turn off to show all scores.</small></span>
+  <p class="eyebrow"><img src="icons/icon.svg" width="26" height="26" alt="">SCORE HIDER</p>
+  <h1>Choose what to hide</h1>
+  <label class="setting"><span>Score hider<small>Turn off to show everything on all sites.</small></span>
     <input id="enabled" type="checkbox" role="switch" checked disabled>
   </label>
-  <label class="setting" for="questions">
-    <span>Hide per-question scores<small>Reveal each question when you're ready.</small></span>
-    <input id="questions" type="checkbox" role="switch" checked disabled aria-describedby="hint">
-  </label>
-  <p id="hint">When score hider is on, total scores stay hidden until clicked. Your per-question preference is remembered while it's off.</p>
+  <h2>CalCentral</h2>
+  <section>
+    <label class="setting"><span>Course grades</span><input id="hideGrades" type="checkbox" role="switch" checked disabled></label>
+    <label class="setting"><span>Term and cumulative GPA</span><input id="hideGpa" type="checkbox" role="switch" checked disabled></label>
+  </section>
+  <h2>Assignment scores</h2>
+  <section>
+    <label class="setting"><span>Gradescope</span><input id="hideGradescope" type="checkbox" role="switch" checked disabled></label>
+    <label class="setting"><span>Pensieve</span><input id="hidePensieve" type="checkbox" role="switch" checked disabled></label>
+    <label class="setting"><span>Hide per-question scores<small>Applies to both sites when enabled.</small></span><input id="questions" type="checkbox" role="switch" checked disabled></label>
+  </section>
   <button id="reveal-questions" type="button">Reveal all question scores</button>
   <p class="action-hint">Current tab only. Total score stays as it is.</p>
   <p id="status" role="status" aria-live="polite">Loading setting…</p>

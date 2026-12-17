@@ -9,10 +9,14 @@
   ].join(",");
   const tracked = new Map();
   const isPensieve = typeof findPensieveScores === "function";
-  let activePath = location.pathname;
+  const findScores = isPensieve ? findPensieveScores : globalThis.findCalCentralScores;
+  const pageKey = () => location.pathname + (isPensieve ? "" : location.hash);
+  let activePath = pageKey();
   const questionSelector = ".submissionOutlineQuestion--weightAndScore, .submissionOutlineQuestion--score, .submissionOutline--score, .questionHeader--score";
-  let hideQuestionScores = true;
-  let enabled = true;
+  const settings = {
+    enabled: true, hideQuestionScores: true, hideGradescope: true,
+    hidePensieve: true, hideGrades: true, hideGpa: true
+  };
 
   function setRevealed(entry, revealed) {
     entry.content.toggleAttribute("data-gsh-hidden", !revealed);
@@ -20,15 +24,19 @@
     entry.hideButton.hidden = !revealed || entry.disabled;
   }
 
-  function hidingDisabled(question) {
-    return !enabled || (question && !hideQuestionScores);
+  function hidingDisabled(kind) {
+    if (!settings.enabled) return true;
+    if (kind === "grade") return !settings.hideGrades;
+    if (kind === "gpa") return !settings.hideGpa;
+    const siteEnabled = isPensieve ? settings.hidePensieve : settings.hideGradescope;
+    return !siteEnabled || (kind === true && !settings.hideQuestionScores);
   }
 
-  function conceal(element, question = !!element.closest(questionSelector)) {
+  function conceal(element, kind = !!element.closest(questionSelector)) {
     if (tracked.has(element) || element.closest("input, textarea, select, [contenteditable=true]")) return;
     const toggle = element.closest("button");
     if (toggle && !isPensieve) return;
-    if (!isPensieve && element.parentElement?.closest(selector + ", [data-gsh-hidden]")) return;
+    if (!findScores && element.parentElement?.closest(selector + ", [data-gsh-hidden]")) return;
 
     // Keep table cells in their layout and conceal only their contents.
     let content = element;
@@ -48,8 +56,8 @@
     hideButton.className = "gsh-hide";
     hideButton.textContent = "Hide again";
     hideButton.setAttribute("aria-label", "Hide score again");
-    const disabled = hidingDisabled(question);
-    const entry = { content, button, hideButton, text: content.textContent, question, disabled };
+    const disabled = hidingDisabled(kind);
+    const entry = { content, button, hideButton, text: content.textContent, kind, disabled };
     tracked.set(element, entry);
     setRevealed(entry, disabled);
     element.setAttribute("data-gsh-ready", "");
@@ -75,9 +83,9 @@
   }
 
   function scan() {
-    const scores = isPensieve ? findPensieveScores() : null;
-    const changedPage = isPensieve && location.pathname !== activePath;
-    activePath = location.pathname;
+    const scores = findScores?.();
+    const changedPage = scores && pageKey() !== activePath;
+    activePath = pageKey();
     for (const [element, entry] of tracked) {
       if (!element.isConnected || !entry.content.isConnected || !entry.button.isConnected ||
           !entry.hideButton.isConnected || (scores && !scores.has(element))) {
@@ -88,17 +96,17 @@
         tracked.delete(element);
         continue;
       }
-      const question = scores ? scores.get(element) : !!element.closest(questionSelector);
-      const disabled = hidingDisabled(question);
-      if (changedPage || entry.question !== question || entry.disabled !== disabled || entry.text !== entry.content.textContent) {
-        entry.question = question;
+      const kind = scores ? scores.get(element) : !!element.closest(questionSelector);
+      const disabled = hidingDisabled(kind);
+      if (changedPage || entry.kind !== kind || entry.disabled !== disabled || entry.text !== entry.content.textContent) {
+        entry.kind = kind;
         entry.text = entry.content.textContent;
         entry.disabled = disabled;
         setRevealed(entry, disabled);
       }
     }
     if (scores) {
-      for (const [element, question] of scores) conceal(element, question);
+      for (const [element, kind] of scores) conceal(element, kind);
       return;
     }
     document.querySelectorAll(selector).forEach(element => conceal(element));
@@ -128,7 +136,7 @@
       scan();
       let count = 0;
       for (const entry of tracked.values()) {
-        if (!entry.question || !entry.content.hasAttribute("data-gsh-hidden")) continue;
+        if (entry.kind !== true || !entry.content.hasAttribute("data-gsh-hidden")) continue;
         setRevealed(entry, true);
         count++;
       }
@@ -138,20 +146,18 @@
   if (globalThis.chrome?.storage) {
     const changedSettings = new Set();
     chrome.storage.onChanged.addListener((changes, area) => {
-      if (area !== "local" || (!changes.hideQuestionScores && !changes.enabled)) return;
-      if (changes.hideQuestionScores) {
-        changedSettings.add("hideQuestionScores");
-        hideQuestionScores = changes.hideQuestionScores.newValue !== false;
-      }
-      if (changes.enabled) {
-        changedSettings.add("enabled");
-        enabled = changes.enabled.newValue !== false;
+      if (area !== "local") return;
+      for (const key of Object.keys(settings)) {
+        if (!changes[key]) continue;
+        changedSettings.add(key);
+        settings[key] = changes[key].newValue !== false;
       }
       scan();
     });
-    chrome.storage.local.get({ enabled: true, hideQuestionScores: true }).then(settings => {
-      if (!changedSettings.has("enabled")) enabled = settings.enabled !== false;
-      if (!changedSettings.has("hideQuestionScores")) hideQuestionScores = settings.hideQuestionScores !== false;
+    chrome.storage.local.get({ ...settings }).then(saved => {
+      for (const key of Object.keys(settings)) {
+        if (!changedSettings.has(key)) settings[key] = saved[key] !== false;
+      }
       scan();
     }).catch(() => { /* Keep scores concealed if settings cannot be read. */ });
   }

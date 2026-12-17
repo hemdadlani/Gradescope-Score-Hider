@@ -21,30 +21,39 @@ revealQuestions.addEventListener("click", async () => {
   }
 });
 
-chrome.storage.local.get({ enabled: true, hideQuestionScores: true }).then(settings => {
-  enabled.checked = settings.enabled !== false;
-  questions.checked = settings.hideQuestionScores !== false;
-  enabled.disabled = false;
-  questions.disabled = !enabled.checked;
-  status.textContent = enabled.checked ? "Saved on this browser for Gradescope and Pensieve." : "Score hider is off. All scores are visible.";
+const controls = [...document.querySelectorAll("input")].map(input =>
+  [input, input === questions ? "hideQuestionScores" : input.id]);
+
+function updateControls() {
+  for (const [input] of controls) input.disabled = input !== enabled && !enabled.checked;
+  revealQuestions.disabled = !enabled.checked || !questions.checked;
+}
+
+chrome.storage.local.get(Object.fromEntries(controls.map(([, key]) => [key, true]))).then(settings => {
+  for (const [input, key] of controls) input.checked = settings[key] !== false;
+  updateControls();
+  status.textContent = enabled.checked ? "Preferences saved on this browser." : "Score hider is off. All scores are visible.";
 }).catch(() => {
-  status.textContent = "Couldn't load the setting. Close and reopen this popup.";
+  status.textContent = "Couldn't load preferences. Reopen this popup.";
 });
 
-for (const [checkbox, key] of [[enabled, "enabled"], [questions, "hideQuestionScores"]]) {
- checkbox.addEventListener("change", async () => {
-  enabled.disabled = questions.disabled = true;
-  try {
-    await chrome.storage.local.set({ [key]: checkbox.checked });
-    status.textContent = key === "enabled"
-      ? (enabled.checked ? "Score hider is on." : "Score hider is off. All scores are visible.")
-      : (questions.checked ? "Question scores are now hidden." : "Question scores are now visible.");
-  } catch {
-    checkbox.checked = !checkbox.checked;
-    status.textContent = "Couldn't save. Please try again.";
-  } finally {
-    enabled.disabled = false;
-    questions.disabled = !enabled.checked;
-  }
-});
+for (const [checkbox, key] of controls) {
+  checkbox.addEventListener("change", async () => {
+    for (const [input] of controls) input.disabled = true;
+    try {
+      await chrome.storage.local.set({ [key]: checkbox.checked });
+      if (checkbox === enabled) {
+        status.textContent = enabled.checked ? "Score hider is on." : "Score hider is off. All scores are visible.";
+      } else if (checkbox === questions) {
+        status.textContent = questions.checked ? "Question scores are now hidden." : "Question scores are now visible.";
+      } else {
+        status.textContent = "Preferences saved on this browser.";
+      }
+    } catch {
+      checkbox.checked = !checkbox.checked;
+      status.textContent = "Couldn't save. Please try again.";
+    } finally {
+      updateControls();
+    }
+  });
 }

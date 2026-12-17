@@ -274,7 +274,13 @@ async function testPensieve(page) {
     assert.equal(await settingsPage.locator("#reveal-questions").isEnabled(), true);
     await settingsPage.reload();
     await settingsPage.waitForFunction(() => !document.querySelector("#enabled").disabled);
-    await settingsPage.setViewportSize({ width: 364, height: 500 });
+    await settingsPage.setViewportSize({ width: 352, height: 600 });
+    await settingsPage.locator("#hideGpa").uncheck();
+    await settingsPage.reload();
+    await settingsPage.waitForFunction(() => !document.querySelector("#enabled").disabled);
+    assert.equal(await settingsPage.locator("#hideGpa").isChecked(), false);
+    await settingsPage.locator("#hideGpa").check();
+    assert.ok(await settingsPage.evaluate(() => document.body.scrollHeight <= 600));
     await settingsPage.screenshot({ path: path.join(__dirname, "settings-preview.png") });
     console.log("PASS: setting toggles, new question scores, totals unchanged, saved preference, popup persistence, and save-failure rollback (mock Chrome storage).");
     console.log("PASS: master switch, persisted off state, dynamic scores while off, re-enable with preserved question preference, and master-switch save rollback.");
@@ -309,6 +315,45 @@ async function testPensieve(page) {
     await layoutPage.screenshot({ path: path.join(__dirname, 'wrapping-preview.png') });
     console.log('PASS: long question title wraps and revealed controls fit a narrow sidebar.');
     await testPensieve(settingsPage);
+    const cal = await browser.newPage();
+    const config = require("./manifest.json").content_scripts.find(c => c.js.includes("calcentral.js"));
+    assert.deepEqual(config.matches, ["https://calcentral.berkeley.edu/*"]);
+    await cal.setContent('<table><tr><th>Units</th><th>Final Grade</th></tr><tr><td>4</td><td><span class="course-grade">A-</span></td></tr><tr><td>3</td><td>NP</td></tr></table><div>Grade: <strong>P</strong></div><dt>Term GPA</dt><dd>3.51</dd><span class="grading-option">P/NP</span>');
+    for (const path of config.css) await cal.addStyleTag({ path });
+    for (const path of config.js) await cal.addScriptTag({ path });
+    assert.equal(await cal.locator("[data-gsh-hidden]").count(), 4);
+    await cal.locator(".gsh-reveal").first().click();
+    assert.ok(await cal.getByText("A-", { exact: true }).isVisible());
+    await cal.locator(".gsh-hide:visible").click();
+    await cal.evaluate(() => document.querySelector("td:nth-child(2)").textContent = "B+");
+    await cal.locator("td [data-gsh-hidden]").first().waitFor({ state: "attached" });
+    assert.equal(await cal.locator("[data-gsh-hidden]").count(), 4);
+    const mock = file => fs.readFileSync(path.join(__dirname, file), "utf8");
+    let posted = "";
+    await settingsPage.route("https://calcentral.berkeley.edu/**", route => route.fulfill({
+      contentType: "text/html",
+      body: "<!doctype html><style>" + config.css.map(mock).join("\n") + "</style>" +
+        config.js.map(file => "<script>" + mock(file) + "</script>").join("") +
+        "<table><tr><th>Grade</th></tr><tr><td>" + posted + "</td></tr></table><dt>GPA</dt><dd>3.25</dd>"
+    }));
+    await settingsPage.goto("https://calcentral.berkeley.edu/academics");
+    const gradeCell = settingsPage.locator("td");
+    assert.equal(await gradeCell.innerText(), "");
+    await gradeCell.evaluate(cell => cell.textContent = "A");
+    await gradeCell.locator(".gsh-reveal").click();
+    await gradeCell.locator("[data-gsh-content]").evaluate(el => el.textContent = "B");
+    assert.equal(await gradeCell.innerText(), "Click to reveal");
+    await gradeCell.locator(".gsh-reveal").click();
+    posted = "B";
+    await settingsPage.reload();
+    assert.equal(await gradeCell.innerText(), "Click to reveal");
+    await settingsPage.evaluate(() => chrome.storage.local.set({ hideGpa: false }));
+    assert.ok(await settingsPage.locator("dd").isVisible());
+    assert.equal(await gradeCell.innerText(), "Click to reveal");
+    await settingsPage.evaluate(() => chrome.storage.local.set({ hideGpa: true, hideGrades: false }));
+    assert.equal(await gradeCell.innerText(), "B");
+    assert.ok(await settingsPage.locator("dd").isHidden());
+    console.log("PASS: CalCentral grades, GPA, reveal, hide and updates.");
   } finally {
     await browser.close();
   }
